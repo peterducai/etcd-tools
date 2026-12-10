@@ -17,7 +17,7 @@ ETCD=()
 change_to_must_gather_dir () {
     echo "Changing to Must Gather directory... $MG_PATH"
     cd $MG_PATH
-    cd $(ls -d quay* )
+    cd $(ls -d */ )
     FULL_PATH=$(pwd)
     echo "FULL PATH: $FULL_PATH"
 }
@@ -36,29 +36,29 @@ list_nodes () {
         [ -e "$filename" ] || continue
         [ ! -z "$(cat $filename |grep node-role|grep -w 'node-role.kubernetes.io/master:')" ] && MASTER+=("${filename::-5}") && NODES+=("$filename [master]") || true
     done
-    
+
     for filename in *.yaml; do
         [ -e "$filename" ] || continue
         [ ! -z "$(cat $filename |grep node-role|grep -w 'node-role.kubernetes.io/infra:')" ] && INFRA+=("${filename::-5}")  && NODES+=("$filename [infra]") || true
     done
-    
+
     for filename in *.yaml; do
         [ -e "$filename" ] || continue
         [ ! -z "$(cat $filename |grep node-role|grep -w 'node-role.kubernetes.io/worker:')" ] && WORKER+=("${filename::-5}")  && NODES+=("$filename [worker]") || true
     done
-    
+
     for filename in *.yaml; do
         [ -e "$filename" ] || continue
         [ ! -z "$(cat $filename |grep -w 'cluster.ocs.openshift.io/openshift-storage')" ] && OCS+=("${filename::-5}")  || true
     done
-    
+
     echo -e ""
     echo -e "${GREEN}- NODES --------------------${NONE}"
     echo -e ""
-    
-    
+
+
     # MASTERS / CONTROL PLANES
-    
+
     echo -e "${#MASTER[@]} masters"
     echo -e "${#INFRA[@]} infra nodes"
     echo -e "${#WORKER[@]} worker nodes"
@@ -98,11 +98,11 @@ network_check_routers () {
         RERR=$(cat $router/router/router/logs/current.log |grep 'error on the server'|wc -l)
         DEAD=$(cat $router/router/router/logs/current.log |grep 'context deadline exceeded'|wc -l)
         CLTIME=$(cat $router/router/router/logs/current.log |grep 'timeout'|wc -l)
-        
+
         PRC=$(cat $router/router/router/logs/current.log |grep 'process'|wc -l)
         CLK=$(cat $router/router/router/logs/current.log |grep 'clock'|wc -l)
         BFR=$(cat $router/router/router/logs/current.log |grep 'buffer'|wc -l)
-        
+
         echo -e "" > $router.log
         echo "Unexpected watch close $WATCH"
         echo "error on the server $RERR"
@@ -174,7 +174,7 @@ list_events () {
     echo -e ""
     echo -e "${GREEN}- Events --------------------${NONE}"
     echo -e ""
-    # Events are listed in NS/core/events.yaml for each NS 
+    # Events are listed in NS/core/events.yaml for each NS
     # cd $FULL_PATH/cluster-scoped-resources/core/events/
     # for filename in *.yaml; do
     #     [ -e "$filename" ] || continue
@@ -211,7 +211,7 @@ PODS_FAILING=()
 PODS_PENDING=()
 list_pods () {
     echo -e ""
-    
+
     echo -e ""
     cd $FULL_PATH/namespaces/
     for ns in $(ls); do
@@ -226,7 +226,7 @@ list_pods () {
             if [[ -n $pending ]]; then PODS_PENDING+=("$pending"); fi
             if [[ -n $failed ]]; then PODS_FAILING+=("$failed"); fi
             cd ../..
-        fi  
+        fi
     done
     echo -e "${GREEN}- Pods PENDING:${NONE}"
     printf '%s\n' "${PODS_PENDING[@]}"
